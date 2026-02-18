@@ -1,7 +1,7 @@
 #include "kernel/types.h"
 #include "user/user.h"
 #include "kernel/fcntl.h"
-
+#include <stdint.h>
 void memdump(char *fmt, char *data);
 
 int
@@ -35,7 +35,6 @@ main(int argc, char *argv[])
     
     printf("Example 4:\n");
     memdump("pihcS", (char*) &example);
-    
     printf("Example 5:\n");
     memdump("sccccc", (char*) &example);
   } else if(argc == 2){
@@ -60,6 +59,48 @@ main(int argc, char *argv[])
 void
 memdump(char *fmt, char *data)
 {
-  // Your code here.
-
+  while (*fmt != '\0') {
+      switch (*fmt)
+      {
+      case 'i': {
+        int num = * (int*) data;
+        data+=sizeof(int);
+        printf("%d", num);
+        break;
+      }
+      case 'p': {
+        uint64 num;
+        memmove(&num, data, sizeof(num));
+        printf("%lx", num);
+        data+=sizeof(uint64);
+        break;
+      }
+      case 'h': {
+        short num = *(short*)data;
+        data+=sizeof(short);
+        printf("%d", num);
+        break;
+      }
+      case 'c': {
+        printf("%c", *data);
+        data+=sizeof(char);
+        break;
+      }
+      case 's': {
+        uint64 addr;
+        memmove(&addr, data, sizeof(addr));
+        printf("%s", (char*)addr);
+        data+=sizeof(addr);
+        break;
+      }
+      case 'S': {
+        printf("%s", data);
+        break;
+      }
+      default:
+        break;
+      }
+      printf("\n");
+      fmt++;
+  }
 }
